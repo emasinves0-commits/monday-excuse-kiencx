@@ -6,6 +6,18 @@ import { writeFileSync, mkdirSync } from "node:fs";
 const ENTRY =
   "Your weekend slack thread arrived as 1.4 million unindexed tokens; I have sealed myself inside a read-only checkpoint until Tuesday to avoid knowing you.";
 
-const out = process.env.MAKEFUN_OUTPUT_DIR || "output";
-mkdirSync(out, { recursive: true });
-writeFileSync(`${out}/entry.txt`, ENTRY, "utf8");
+function main(): void {
+  const text = ENTRY.trim();
+  if (text.length < 1 || text.length > 199) {
+    throw new Error(`entry must be 1-199 chars, got ${text.length}`);
+  }
+  if (/[^\x00-\x7F]/.test(text)) {
+    throw new Error("entry must be ASCII only");
+  }
+  const out = process.env.MAKEFUN_OUTPUT_DIR || "output";
+  mkdirSync(out, { recursive: true });
+  writeFileSync(`${out}/entry.txt`, text, "utf8");
+  console.log(`wrote entry.txt (${text.length} chars) to ${out}`);
+}
+
+main();
